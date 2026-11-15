@@ -222,7 +222,7 @@ footer p{margin:0 0 10px}
 <li>Thorup K, Vega ML, Snell KRS, Lubkovskaia R, Willemoes M, Sjöberg S, Sokolov LV, Bulyuk V (2020) Data from: Flying on their own wings: young and adult cuckoos respond similarly to long-distance displacement during migration. Movebank Data Repository. https://doi.org/10.5441/001/1.vk36vq82. CC0.</li>
 <li>Research Institute for Nature and Forest (INBO) (2023) MH_ANTWERPEN: Western marsh harriers (Circus aeruginosus, Accipitridae) breeding near Antwerp (Belgium). Zenodo, version 5 (GPS tracking with UvA-BiTS). https://doi.org/10.5281/zenodo.8238402. CC0.</li>
 <li>Natural Earth countries, lakes and populated places (public domain); rivers as prepared for The Inked World (https://maps.tristanhotham.com/ink-map/).</li>
-<li>Lettering: IM Fell types by Igino Marini (SIL Open Font License). Optional relief tiles © Esri; optional modern map © OpenStreetMap contributors, © CARTO.</li>
+<li>Lettering: IM Fell types by Igino Marini (SIL Open Font License). Optional relief tiles © Esri; optional modern map © OpenStreetMap contributors.</li>
 </ul></details>
 
 <div class="cta"><a class="p" href="https://doi.org/10.5281/zenodo.24043676">Read the paper</a><a href="https://github.com/Tristan-Hotham/bird-migration">Data and code</a><a href="https://blog.tristanhotham.com/2026/10/31/bird-migration/">Blog post</a></div>
@@ -363,8 +363,7 @@ function startMap() {
     const src = (id, data, o) => map.addSource(id, Object.assign({ type: "geojson", data }, o || {}));
     src("land", land); src("borders", borders); src("rivers", rivers); src("lakes", lakes); src("ctry", ctry); src("towns", towns); src("winter", wint);
     map.addSource("relief", { type: "raster", tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/Elevation/World_Hillshade/MapServer/tile/{z}/{y}/{x}"], tileSize: 256, maxzoom: 12, attribution: "Relief © Esri" });
-    map.addSource("modern", { type: "raster", tiles: ["https://a.basemaps.cartocdn.com/rastertiles/voyager_nolabels/{z}/{x}/{y}.png", "https://b.basemaps.cartocdn.com/rastertiles/voyager_nolabels/{z}/{x}/{y}.png"], tileSize: 256, attribution: "© OpenStreetMap contributors © CARTO" });
-    map.addSource("mlabels", { type: "raster", tiles: ["https://a.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}.png", "https://b.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}.png"], tileSize: 256 });
+    map.addSource("modern", { type: "raster", tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"], tileSize: 256, maxzoom: 19, attribution: "© OpenStreetMap contributors" });
     src("tracks", trackFC()); src("trails", { type: "FeatureCollection", features: [] }, { lineMetrics: true }); src("birds", { type: "FeatureCollection", features: [] });
     src("dead", pointsFC("dead")); src("cross", { type: "FeatureCollection", features: SITE.crossings.map(c => ({ type: "Feature", properties: { sp: c.sp, km: c.km, id: c.id, date: c.date }, geometry: { type: "LineString", coordinates: c.c } })) });
     src("nests", { type: "FeatureCollection", features: Object.entries(SITE.pops).filter(([p]) => p !== "South Africa").map(([p, v]) => ({ type: "Feature", properties: { n: p, c: v[2] }, geometry: { type: "Point", coordinates: [v[0], v[1]] } })) });
@@ -374,7 +373,7 @@ function startMap() {
     L({ id: "sea-wash", type: "background", paint: { "background-color": SEA } });
     L({ id: "land", type: "fill", source: "land", paint: { "fill-pattern": "paper" } });
     L({ id: "relief", type: "raster", source: "relief", paint: { "raster-opacity": LY.reliefK / 100, "raster-saturation": -1, "raster-contrast": 0.15, "raster-brightness-min": 0.25, "raster-fade-duration": 0 } });
-    L({ id: "modern", type: "raster", source: "modern", layout: { visibility: "none" }, paint: { "raster-opacity": LY.modernK / 100, "raster-fade-duration": 0 } });
+    L({ id: "modern", type: "raster", source: "modern", layout: { visibility: "none" }, paint: { "raster-opacity": LY.modernK / 100, "raster-fade-duration": 0, "raster-saturation": -1, "raster-contrast": -0.2, "raster-brightness-min": 0.06 } });
     [[1.6, INK.ink, .55], [3.2, INK.blue, .45], [4.8, INK.blue, .35], [6.4, INK.blueSoft, .3]].forEach(([o, c, op], i) =>
       L({ id: "ripple-" + i, type: "line", source: "land", minzoom: i > 1 ? 2 : 0, paint: { "line-color": c, "line-width": iz(0, .45, 6, .8), "line-offset": iz(0, o * .65, 4, o, 8, o * 1.2), "line-opacity": op } }));
     L({ id: "lakes", type: "fill", source: "lakes", paint: { "fill-color": "#C9D4D0", "fill-outline-color": INK.ink } });
@@ -384,7 +383,6 @@ function startMap() {
     L({ id: "winter", type: "fill", source: "winter", filter: ["==", ["get", "level"], 50], paint: { "fill-pattern": ["concat", "hatch-", ["get", "species"]], "fill-opacity": .85 } });
     L({ id: "winter-90", type: "line", source: "winter", filter: ["==", ["get", "level"], 90], paint: { "line-color": ["match", ["get", "species"], "stork", SPC.stork, "osprey", SPC.osprey, "cuckoo", SPC.cuckoo, SPC.harrier], "line-width": 1, "line-dasharray": [2, 2], "line-opacity": .7 } });
     L({ id: "winter-50", type: "line", source: "winter", filter: ["==", ["get", "level"], 50], paint: { "line-color": ["match", ["get", "species"], "stork", SPC.stork, "osprey", SPC.osprey, "cuckoo", SPC.cuckoo, SPC.harrier], "line-width": 1.2, "line-opacity": .85 } });
-    L({ id: "modern-labels", type: "raster", source: "mlabels", layout: { visibility: "none" }, paint: { "raster-fade-duration": 0 } });
     L({ id: "ctry", type: "symbol", source: "ctry", filter: ["<=", ["get", "r"], ["+", ["zoom"], 2.2]], layout: { "text-field": ["upcase", ["get", "n"]], "text-font": ["Ink Caps"], "text-size": iz(1, 9, 4, 12, 7, 15), "text-letter-spacing": .18, "text-max-width": 7 },
       paint: { "text-color": "#6E5A44", "text-halo-color": "rgba(243,229,191,.85)", "text-halo-width": 1.4 } });
     L({ id: "towns", type: "symbol", source: "towns", filter: ["<=", ["get", "r"], ["-", ["zoom"], 1]], layout: { "text-field": ["get", "n"], "text-font": ["Ink Italic"], "text-size": iz(2, 10.5, 7, 13.5), "text-variable-anchor": ["left", "right", "top"], "text-radial-offset": .45, "text-optional": false },
@@ -425,7 +423,7 @@ function applyLayers() {
   ["winter", "winter-50", "winter-90"].forEach(i => vis(i, LY.winter)); vis("funnels", LY.funnels); vis("cross", LY.crossings); vis("dead", LY.deaths); vis("nests", LY.nests);
   vis("relief", LY.relief); map.setPaintProperty("relief", "raster-opacity", LY.reliefK / 100);
   vis("rivers", LY.rivers); vis("lakes", LY.rivers); vis("borders", LY.borders); vis("ctry", LY.names); vis("towns", LY.names); vis("towns-dot", LY.names);
-  vis("modern", LY.modern); map.setPaintProperty("modern", "raster-opacity", LY.modernK / 100); vis("modern-labels", LY.mlabels);
+  vis("modern", LY.modern); map.setPaintProperty("modern", "raster-opacity", LY.modernK / 100);
   const sp = S.sp === "all" ? null : S.sp;
   map.setFilter("winter", ["all", ["==", ["get", "level"], 50]].concat(sp ? [["==", ["get", "species"], sp]] : []));
   map.setFilter("winter-50", ["all", ["==", ["get", "level"], 50]].concat(sp ? [["==", ["get", "species"], sp]] : []));
@@ -441,7 +439,7 @@ function layersControl() {
     <div class="hd">The birds</div>${cb("birds", "Moving birds")}${cb("trails", "Trails (last three weeks)")}${cb("tracks", "Every track, faint")}${cb("winter", "Winter quarters, hatched")}${cb("funnels", "Funnels")}${cb("crossings", "Long sea crossings, dotted")}${cb("deaths", "Birds found dead, crosses")}${cb("nests", "Stork nests where tagged")}
     <div class="hd">The base map</div>${cb("names", "Place names, hand-lettered")}${cb("borders", "Borders")}${cb("rivers", "Rivers and lakes")}
     ${cb("relief", "Hill shading (Esri)", `<span>strength</span><input type="range" min="10" max="70" data-l="reliefK" aria-label="Hill shading strength">`)}
-    ${cb("modern", "Modern map underneath (CARTO)", `<span>strength</span><input type="range" min="20" max="100" data-l="modernK" aria-label="Modern map strength">`)}${cb("mlabels", "Modern place names (CARTO)")}
+    ${cb("modern", "Modern map underneath (OpenStreetMap)", `<span>strength</span><input type="range" min="20" max="100" data-l="modernK" aria-label="Modern map strength">`)}
     <button class="reset">Reset layers</button></div>`;
   document.getElementById("map").appendChild(w);
   const b = w.querySelector(".lyrBtn"), p = w.querySelector(".lyrPanel");
